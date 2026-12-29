@@ -245,8 +245,8 @@ export const LEVELS = [
     theme: "quarters",
     floorColor: "#141326",
     gridColor: "#232040",
-    ambientLight: 0.66,
-    oxygenDrainPerSec: 2.5,
+    ambientLight: 0.68,
+    oxygenDrainPerSec: 2.8,
     objectiveHint: "Investigate terminals, repair the Comms Array, flip 2 Security Locks, and grab the Keycard.",
     spawn: { x: 400, y: 430 },
     exit: { x: 377, y: 74, w: 46, h: 46, requiresKey: true, requiresSwitches: 2, requiresRepairs: 1 },
@@ -311,11 +311,12 @@ export const LEVELS = [
     ],
     repairKits: 1,
     drones: [
-      { x: 400, y: 170, ax: 320, ay: 170, bx: 480, by: 170, speed: 125, radius: 13 },
-      { x: 400, y: 340, ax: 210, ay: 350, bx: 590, by: 350, speed: 145, radius: 13 },
+      { x: 400, y: 170, ax: 320, ay: 170, bx: 480, by: 170, speed: 155, radius: 13 },
+      { x: 400, y: 340, ax: 210, ay: 350, bx: 590, by: 350, speed: 165, radius: 13 },
     ],
     lasers: [
-      { x1: 290, y1: 240, x2: 510, y2: 240, period: 3.0, onRatio: 0.45, offset: 0.5 },
+      { x1: 290, y1: 240, x2: 510, y2: 240, period: 2.4, onRatio: 0.55, offset: 0.4 },
+      { x1: 290, y1: 120, x2: 510, y2: 120, period: 2.4, onRatio: 0.5, offset: 1.4 },
     ],
     ventZones: [
       { x: 290, y: 120, w: 220, h: 110, vx: 65, vy: 0, label: "MAG DRIFT" },
