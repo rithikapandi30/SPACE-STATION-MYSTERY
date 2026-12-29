@@ -100,7 +100,13 @@ export class Game {
     const keyOk = !req.requiresKey || this.hasKey;
     const switchesDone = this.switches.filter((s) => s.active).length;
     const repairsDone = this.equipment.filter((e) => e.repaired).length;
-    return keyOk && switchesDone >= req.requiresSwitches && repairsDone >= (req.requiresRepairs || 0);
+    const cluesDone = this.clues.filter((c) => c.collected).length;
+    return (
+      keyOk &&
+      switchesDone >= req.requiresSwitches &&
+      repairsDone >= (req.requiresRepairs || 0) &&
+      cluesDone >= (req.requiresClues || 0)
+    );
   }
 
   start() {
@@ -436,6 +442,11 @@ export class Game {
         this.unlockedLevel = Math.max(this.unlockedLevel, this.levelIndex + 2);
         this.state = GAME_STATE.LEVEL_CLEAR;
       } else {
+        // Final victory bonus: remaining lives, O2, and full log recovery
+        const lifeBonus = this.lives * 200;
+        const o2Bonus = Math.round(this.resources.oxygen) * 5;
+        const logBonus = this.collectedLogs.length >= this.totalClues ? 500 : 0;
+        this.score += lifeBonus + o2Bonus + logBonus;
         this.state = GAME_STATE.VICTORY;
       }
     }
@@ -523,6 +534,9 @@ export class Game {
       if (obj.repaired) return { ok: false, reason: "Equipment already repaired" };
       if (this.currentLevel.id === 2 && this.switches.filter((s) => s.active).length < 2) {
         return { ok: false, reason: "Trace both switches first" };
+      }
+      if (this.currentLevel.id === 5 && this.switches.filter((s) => s.active).length < 3) {
+        return { ok: false, reason: "Disable all 3 nodes first" };
       }
       if (this.resources.repairKits <= 0) return { ok: false, reason: "Need 1 Repair Kit" };
     }

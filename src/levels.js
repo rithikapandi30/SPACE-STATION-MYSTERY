@@ -333,7 +333,7 @@ export const LEVELS = [
     oxygenDrainPerSec: 3.0,
     objectiveHint: "Disable all 3 Containment Nodes, repair the Coolant Valve, and read the Final Log.",
     spawn: { x: 80, y: 270 },
-    exit: { x: 720, y: 248, w: 46, h: 46, requiresKey: false, requiresSwitches: 3, requiresRepairs: 1 },
+    exit: { x: 720, y: 248, w: 46, h: 46, requiresKey: false, requiresSwitches: 3, requiresRepairs: 1, requiresClues: 1 },
     rooms: [
       { x: 20, y: 64, w: 170, h: 416, type: "control", label: "CORE CONTROL" },
       { x: 214, y: 64, w: 372, h: 416, type: "core", label: "REACTOR CHAMBER" },
