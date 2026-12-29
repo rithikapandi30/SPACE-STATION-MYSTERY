@@ -1,6 +1,15 @@
 import { Game } from "./game.js";
+import { LEVELS } from "./levels.js";
 
 const canvas = document.getElementById("gameCanvas");
+const menuScreen = document.getElementById("menu-screen");
+const levelGrid = document.getElementById("level-grid");
+const btnPlay = document.getElementById("btn-play");
+const btnLevels = document.getElementById("btn-levels");
+const btnHowto = document.getElementById("btn-howto");
+const btnSettings = document.getElementById("btn-settings");
+const btnSettingsSfx = document.getElementById("btn-settings-sfx");
+const btnClearSave = document.getElementById("btn-clear-save");
 const clueModal = document.getElementById("clue-modal");
 const clueTag = document.getElementById("clue-tag");
 const clueTitle = document.getElementById("clue-title");
@@ -58,6 +67,65 @@ const ui = {
 };
 
 const game = new Game(canvas, ui);
+
+function showMenuView(viewId) {
+  document.querySelectorAll(".menu-view").forEach((el) => el.classList.add("hidden"));
+  document.getElementById(viewId).classList.remove("hidden");
+}
+
+function renderLevelGrid() {
+  levelGrid.innerHTML = "";
+  LEVELS.forEach((lvl, idx) => {
+    const unlocked = lvl.id <= game.unlockedLevel;
+    const best = game.bestScores[String(lvl.id)] || 0;
+    const btn = document.createElement("button");
+    btn.className = "level-item";
+    btn.disabled = !unlocked;
+    btn.innerHTML = `
+      <div class="lvl-name">${lvl.sector}: ${lvl.name}</div>
+      <div class="lvl-meta">${unlocked ? `Best Score: ${best}` : "LOCKED"}</div>
+    `;
+    btn.addEventListener("click", () => {
+      menuScreen.classList.add("hidden");
+      game.startLevel(idx);
+    });
+    levelGrid.appendChild(btn);
+  });
+}
+
+btnPlay.addEventListener("click", () => {
+  menuScreen.classList.add("hidden");
+  game.startLevel(0);
+});
+
+btnLevels.addEventListener("click", () => {
+  renderLevelGrid();
+  showMenuView("menu-levels");
+});
+
+btnHowto.addEventListener("click", () => showMenuView("menu-howto"));
+btnSettings.addEventListener("click", () => {
+  btnSettingsSfx.textContent = game.audio.muted ? "SOUND EFFECTS: OFF" : "SOUND EFFECTS: ON";
+  showMenuView("menu-settings");
+});
+
+document.querySelectorAll("[data-back]").forEach((btn) => {
+  btn.addEventListener("click", () => showMenuView(btn.dataset.back));
+});
+
+btnSettingsSfx.addEventListener("click", () => {
+  const muted = game.audio.toggleMute();
+  ui.setMuted(muted);
+  btnSettingsSfx.textContent = muted ? "SOUND EFFECTS: OFF" : "SOUND EFFECTS: ON";
+});
+
+btnClearSave.addEventListener("click", () => {
+  game.clearProgress();
+  btnClearSave.textContent = "PROGRESS RESET!";
+  setTimeout(() => {
+    btnClearSave.textContent = "RESET SAVED PROGRESS";
+  }, 1400);
+});
 
 btnCloseClue.addEventListener("click", () => game.closeClueModal());
 btnCloseLog.addEventListener("click", () => game.closeLogModal());

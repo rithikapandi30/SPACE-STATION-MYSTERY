@@ -236,3 +236,90 @@ kbd {
   color: var(--text);
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
+
+.menu-card {
+  max-width: 520px;
+  text-align: center;
+}
+
+.menu-view.hidden {
+  display: none;
+}
+
+.menu-title {
+  font-size: 36px;
+  letter-spacing: 3px;
+  margin: 4px 0 8px;
+}
+
+.menu-sub {
+  margin-bottom: 18px;
+  color: #94a3b8;
+}
+
+.menu-buttons,
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.menu-buttons .btn.primary {
+  margin-top: 0;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.level-item {
+  background: #070e1a;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.level-item:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.level-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.level-item .lvl-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.level-item .lvl-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.howto-list {
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  padding-left: 18px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.btn.danger {
+  border-color: var(--danger);
+  color: #fda4af;
+}

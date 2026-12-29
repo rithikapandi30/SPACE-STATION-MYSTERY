@@ -24,6 +24,57 @@
     <main class="stage-frame">
       <canvas id="gameCanvas" width="800" height="500"></canvas>
 
+      <div id="menu-screen" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-card menu-card">
+          <div id="menu-main" class="menu-view">
+            <span class="tag">ORBITAL STATION • SECTOR 01–05</span>
+            <h2 class="menu-title">EREBUS-9</h2>
+            <p class="menu-sub">Investigate 5 sectors, manage O2 &amp; Repair Kits, and sever the signal.</p>
+            <div class="menu-buttons">
+              <button id="btn-play" class="btn primary">PLAY</button>
+              <button id="btn-levels" class="btn">LEVEL SELECTION</button>
+              <button id="btn-howto" class="btn">HOW TO PLAY</button>
+              <button id="btn-settings" class="btn">SETTINGS</button>
+            </div>
+          </div>
+
+          <div id="menu-levels" class="menu-view hidden">
+            <div class="modal-header">
+              <span class="tag">SECTOR ACCESS</span>
+              <h2>Level Selection</h2>
+            </div>
+            <div id="level-grid" class="level-grid"></div>
+            <button class="btn" data-back="menu-main">BACK</button>
+          </div>
+
+          <div id="menu-howto" class="menu-view hidden">
+            <div class="modal-header">
+              <span class="tag">BRIEFING</span>
+              <h2>How to Play</h2>
+            </div>
+            <ul class="howto-list">
+              <li><strong>Move &amp; Aim:</strong> Use <kbd>WASD</kbd> / <kbd>Arrows</kbd> or Click on the floor/objects.</li>
+              <li><strong>Interact:</strong> Press <kbd>E</kbd>, <kbd>Space</kbd>, or Click nearby Data Logs, Keycards, Switches, O2 Stations, and Damaged Equipment.</li>
+              <li><strong>Resources:</strong> O2 drains over time—refill at <strong>O2</strong> stations. Use <strong>Repair Kits</strong> to fix sparking equipment.</li>
+              <li><strong>Hazards:</strong> Avoid patrol drones, pulsing lasers, and directional drift zones. You have 3 lives.</li>
+            </ul>
+            <button class="btn" data-back="menu-main">BACK</button>
+          </div>
+
+          <div id="menu-settings" class="menu-view hidden">
+            <div class="modal-header">
+              <span class="tag">SYSTEM</span>
+              <h2>Settings</h2>
+            </div>
+            <div class="settings-list">
+              <button id="btn-settings-sfx" class="btn">SOUND EFFECTS: ON</button>
+              <button id="btn-clear-save" class="btn danger">RESET SAVED PROGRESS</button>
+            </div>
+            <button class="btn" data-back="menu-main">BACK</button>
+          </div>
+        </div>
+      </div>
+
       <div id="clue-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="clue-title">
         <div class="modal-card">
           <div class="modal-header">

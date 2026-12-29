@@ -44,7 +44,10 @@ export class Game {
 
     this.state = GAME_STATE.TITLE;
     this.levelIndex = 0;
-    this.unlockedLevel = 1;
+    this.saveKey = "erebus9_save_v1";
+    const saved = this.loadProgress();
+    this.unlockedLevel = saved.unlockedLevel;
+    this.bestScores = saved.bestScores;
     this.score = 0;
     this.lives = 3;
     this.elapsedTime = 0;
@@ -67,6 +70,46 @@ export class Game {
 
     this.loadLevel(0);
     this.bindInputs();
+  }
+
+  loadProgress() {
+    try {
+      const raw = localStorage.getItem(this.saveKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          unlockedLevel: Math.max(1, Number(parsed.unlockedLevel) || 1),
+          bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {},
+        };
+      }
+    } catch {}
+    return { unlockedLevel: 1, bestScores: {} };
+  }
+
+  saveProgress() {
+    try {
+      localStorage.setItem(
+        this.saveKey,
+        JSON.stringify({ unlockedLevel: this.unlockedLevel, bestScores: this.bestScores })
+      );
+    } catch {}
+  }
+
+  clearProgress() {
+    this.unlockedLevel = 1;
+    this.bestScores = {};
+    this.saveProgress();
+  }
+
+  startLevel(index) {
+    this.score = 0;
+    this.lives = 3;
+    this.elapsedTime = 0;
+    this.collectedLogs = [];
+    this.loadLevel(index);
+    this.state = GAME_STATE.PLAYING;
+    this.audio.ensureContext();
+    this.audio.playUnlock();
   }
 
   get currentLevel() {
@@ -443,8 +486,11 @@ export class Game {
     if (this.isExitUnlocked() && circleRectCollide(this.player.x, this.player.y, PLAYER_RADIUS, e)) {
       this.audio.playLevelClear();
       this.score += 300;
+      const lvlId = String(this.currentLevel.id);
+      this.bestScores[lvlId] = Math.max(this.bestScores[lvlId] || 0, this.score);
       if (this.levelIndex < LEVELS.length - 1) {
         this.unlockedLevel = Math.max(this.unlockedLevel, this.levelIndex + 2);
+        this.saveProgress();
         this.state = GAME_STATE.LEVEL_CLEAR;
       } else {
         // Final victory bonus: remaining lives, O2, and full log recovery
@@ -452,6 +498,8 @@ export class Game {
         const o2Bonus = Math.round(this.resources.oxygen) * 5;
         const logBonus = this.collectedLogs.length >= this.totalClues ? 500 : 0;
         this.score += lifeBonus + o2Bonus + logBonus;
+        this.bestScores[lvlId] = Math.max(this.bestScores[lvlId] || 0, this.score);
+        this.saveProgress();
         this.state = GAME_STATE.VICTORY;
       }
     }
