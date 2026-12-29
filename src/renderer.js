@@ -15,8 +15,10 @@ export class Renderer {
     }
 
     const level = game.currentLevel;
-    this.drawFloor(level);
-    this.drawProps(level);
+    this.drawFloor(level, game.time);
+    this.drawRooms(level);
+    this.drawDoors(level, game.time);
+    this.drawProps(level, game.time);
     this.drawExit(level, game.isExitUnlocked());
     this.drawLasers(game.lasers, game.time);
     this.drawSwitches(game.switches, game.time);
@@ -85,11 +87,30 @@ export class Renderer {
     ctx.textAlign = "left";
   }
 
-  drawFloor(level) {
+  drawFloor(level, time) {
     const ctx = this.ctx;
-    ctx.fillStyle = level.floorColor;
+    // Distinct background gradient per level theme
+    const bgGrad = ctx.createLinearGradient(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT);
+    if (level.theme === "hydroponics") {
+      bgGrad.addColorStop(0, "#081c1e");
+      bgGrad.addColorStop(1, "#0b2421");
+    } else if (level.theme === "medbay") {
+      bgGrad.addColorStop(0, "#0c182c");
+      bgGrad.addColorStop(1, "#0f1e36");
+    } else if (level.theme === "quarters") {
+      bgGrad.addColorStop(0, "#141129");
+      bgGrad.addColorStop(1, "#1a1430");
+    } else if (level.theme === "reactor") {
+      bgGrad.addColorStop(0, "#190c22");
+      bgGrad.addColorStop(1, "#260f28");
+    } else {
+      bgGrad.addColorStop(0, "#091224");
+      bgGrad.addColorStop(1, "#0e1a30");
+    }
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT - HUD_HEIGHT);
 
+    // Subtle deck paneling grid
     ctx.strokeStyle = level.gridColor;
     ctx.lineWidth = 1;
     const step = 40;
@@ -104,6 +125,96 @@ export class Renderer {
       ctx.moveTo(0, y);
       ctx.lineTo(CANVAS_WIDTH, y);
       ctx.stroke();
+    }
+
+    // Theme-specific background accents
+    if (level.theme === "reactor") {
+      const pulse = 0.14 + Math.sin(time * 3) * 0.06;
+      const rGrad = ctx.createRadialGradient(400, 270, 20, 400, 270, 220);
+      rGrad.addColorStop(0, `rgba(192, 132, 252, ${pulse})`);
+      rGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = rGrad;
+      ctx.fillRect(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT - HUD_HEIGHT);
+    } else if (level.theme === "hydroponics") {
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.08)";
+      ctx.lineWidth = 4;
+      for (let x = 120; x < CANVAS_WIDTH; x += 180) {
+        ctx.beginPath();
+        ctx.moveTo(x, HUD_HEIGHT);
+        ctx.lineTo(x, CANVAS_HEIGHT);
+        ctx.stroke();
+      }
+    } else if (level.theme === "medbay") {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.04)";
+      ctx.fillRect(20, 64, 760, 416);
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.12)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(20, 270);
+      ctx.lineTo(780, 270);
+      ctx.stroke();
+    } else if (level.theme === "docking") {
+      // Caution landing stripes on docking bay floor
+      ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
+      for (let y = 100; y < 440; y += 36) {
+        ctx.fillRect(36, y, 128, 10);
+      }
+    }
+  }
+
+  drawRooms(level) {
+    if (!level.rooms) return;
+    const ctx = this.ctx;
+    for (const r of level.rooms) {
+      let tint = "rgba(56, 189, 248, 0.03)";
+      let labelColor = "rgba(148, 163, 184, 0.28)";
+      if (r.type === "lab") {
+        tint = "rgba(20, 184, 166, 0.07)";
+        labelColor = "rgba(45, 212, 191, 0.36)";
+      } else if (r.type === "control") {
+        tint = "rgba(56, 189, 248, 0.07)";
+        labelColor = "rgba(56, 189, 248, 0.38)";
+      } else if (r.type === "core") {
+        tint = "rgba(168, 85, 247, 0.08)";
+        labelColor = "rgba(192, 132, 252, 0.42)";
+      }
+      ctx.fillStyle = tint;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+
+      ctx.strokeStyle = labelColor;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+
+      if (r.label) {
+        ctx.fillStyle = labelColor;
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillText(r.label, r.x + 10, r.y + 18);
+      }
+    }
+  }
+
+  drawDoors(level, time) {
+    if (!level.doors) return;
+    const ctx = this.ctx;
+    for (const d of level.doors) {
+      // Door frame tracks
+      ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
+      ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(d.x + 1, d.y + 1, d.w - 2, d.h - 2);
+      ctx.setLineDash([]);
+
+      // Retracted sliding door panels + status light
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(d.x + 2, d.y + 2, d.w - 4, 8);
+      ctx.fillRect(d.x + 2, d.y + d.h - 10, d.w - 4, 8);
+
+      const led = Math.sin(time * 3) > 0 ? "#10b981" : "#38bdf8";
+      ctx.fillStyle = led;
+      ctx.fillRect(d.x + d.w / 2 - 2, d.y + 4, 4, 4);
+      ctx.fillRect(d.x + d.w / 2 - 2, d.y + d.h - 8, 4, 4);
     }
   }
 
@@ -120,17 +231,35 @@ export class Renderer {
     }
   }
 
-  drawProps(level) {
+  drawProps(level, time) {
     const ctx = this.ctx;
     for (const p of level.props) {
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x, p.y, p.w, p.h);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
       ctx.lineWidth = 1;
       ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      if (p.kind === "console") {
+        // Glowing control screens
+        const blink = Math.sin(time * 4 + p.x) > 0 ? "#38bdf8" : "#22d3ee";
+        ctx.fillStyle = blink;
+        ctx.fillRect(p.x + 6, p.y + 4, Math.max(8, p.w / 3 - 4), 5);
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(p.x + p.w / 3 + 6, p.y + 4, Math.max(8, p.w / 3 - 8), 5);
+      } else if (p.kind === "core") {
+        ctx.fillStyle = `rgba(192, 132, 252, ${0.45 + Math.sin(time * 4) * 0.2})`;
+        ctx.beginPath();
+        ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 22, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === "lab") {
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.45)";
+        ctx.strokeRect(p.x + 4, p.y + 4, p.w - 8, p.h - 8);
+      }
+
       if (p.label) {
-        ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
-        ctx.font = "600 10px ui-monospace, monospace";
+        ctx.fillStyle = "rgba(226, 232, 240, 0.65)";
+        ctx.font = "600 9px ui-monospace, monospace";
         ctx.textAlign = "center";
         ctx.fillText(p.label, p.x + p.w / 2, p.y + p.h / 2 + 4);
         ctx.textAlign = "left";

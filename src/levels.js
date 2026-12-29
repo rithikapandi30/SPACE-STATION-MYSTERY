@@ -1,17 +1,29 @@
 // Five handcrafted sectors aboard Orbital Station Erebus-9 (800x500 canvas, top 44px reserved for HUD)
-// Each level defines: spawn, walls, props, clues, switches/keycards, drones, lasers, and an exit airlock.
+// Each level defines: spawn, rooms (corridors, labs, control rooms), doors, walls, props, clues, switches/keycards, drones, lasers, and an exit airlock.
 
 export const LEVELS = [
   {
     id: 1,
     sector: "SECTOR 01",
     name: "Docking Bay",
+    theme: "docking",
     floorColor: "#0c1424",
     gridColor: "#142138",
-    ambientLight: 0.62,
+    ambientLight: 0.56,
     objectiveHint: "Recover the Docking Log and Keycard to unlock the North-East Airlock.",
     spawn: { x: 86, y: 405 },
     exit: { x: 724, y: 84, w: 46, h: 46, requiresKey: true, requiresSwitches: 0 },
+    rooms: [
+      { x: 20, y: 64, w: 160, h: 416, type: "bay", label: "DOCKING BAY" },
+      { x: 200, y: 170, w: 180, h: 110, type: "control", label: "FLIGHT CONTROL" },
+      { x: 200, y: 280, w: 320, h: 200, type: "corridor", label: "ACCESS CORRIDOR" },
+      { x: 400, y: 64, w: 380, h: 216, type: "corridor", label: "AIRLOCK HALL" },
+    ],
+    doors: [
+      { x: 180, y: 196, w: 20, h: 52, orientation: "v", label: "D-01" },
+      { x: 380, y: 340, w: 20, h: 56, orientation: "v", label: "D-02" },
+      { x: 520, y: 220, w: 20, h: 60, orientation: "v", label: "D-03" },
+    ],
     walls: [
       { x: 0, y: 44, w: 800, h: 20 },
       { x: 0, y: 480, w: 800, h: 20 },
@@ -25,9 +37,10 @@ export const LEVELS = [
       { x: 520, y: 120, w: 20, h: 100 },
     ],
     props: [
-      { x: 64, y: 110, w: 72, h: 36, label: "POD-1", color: "#1e3a5f" },
-      { x: 250, y: 360, w: 68, h: 42, label: "CARGO", color: "#263248" },
-      { x: 590, y: 356, w: 96, h: 46, label: "CRATE", color: "#263248" },
+      { x: 64, y: 110, w: 72, h: 36, label: "POD-1", kind: "pod", color: "#1e3a5f" },
+      { x: 220, y: 184, w: 88, h: 26, label: "CONSOLE", kind: "console", color: "#172554" },
+      { x: 250, y: 360, w: 68, h: 42, label: "CARGO", kind: "crate", color: "#263248" },
+      { x: 590, y: 356, w: 96, h: 46, label: "CRATE", kind: "crate", color: "#263248" },
     ],
     clues: [
       {
@@ -60,12 +73,24 @@ export const LEVELS = [
     id: 2,
     sector: "SECTOR 02",
     name: "Hydroponics Deck",
+    theme: "hydroponics",
     floorColor: "#0a171c",
     gridColor: "#122a30",
-    ambientLight: 0.66,
+    ambientLight: 0.58,
     objectiveHint: "Flip both Irrigation Power Switches to open the Bio-Airlock.",
     spawn: { x: 74, y: 270 },
     exit: { x: 724, y: 248, w: 46, h: 46, requiresKey: false, requiresSwitches: 2 },
+    rooms: [
+      { x: 20, y: 64, w: 160, h: 416, type: "corridor", label: "WEST CORRIDOR" },
+      { x: 180, y: 166, w: 200, h: 208, type: "lab", label: "BIO-LAB A" },
+      { x: 402, y: 166, w: 198, h: 208, type: "lab", label: "BIO-LAB B" },
+      { x: 600, y: 64, w: 180, h: 416, type: "control", label: "CLIMATE CONTROL" },
+    ],
+    doors: [
+      { x: 180, y: 242, w: 20, h: 56, orientation: "v", label: "B-01" },
+      { x: 380, y: 320, w: 22, h: 54, orientation: "v", label: "B-02" },
+      { x: 600, y: 242, w: 20, h: 56, orientation: "v", label: "B-03" },
+    ],
     walls: [
       { x: 0, y: 44, w: 800, h: 20 },
       { x: 0, y: 480, w: 800, h: 20 },
@@ -79,8 +104,9 @@ export const LEVELS = [
       { x: 380, y: 220, w: 22, h: 100 },
     ],
     props: [
-      { x: 196, y: 168, w: 138, h: 24, label: "FLORA-A", color: "#134e4a" },
-      { x: 446, y: 348, w: 138, h: 24, label: "FLORA-B", color: "#134e4a" },
+      { x: 196, y: 168, w: 138, h: 24, label: "FLORA-A", kind: "lab", color: "#134e4a" },
+      { x: 446, y: 348, w: 138, h: 24, label: "FLORA-B", kind: "lab", color: "#134e4a" },
+      { x: 646, y: 112, w: 96, h: 28, label: "CLIMATE", kind: "console", color: "#0f3d4c" },
     ],
     clues: [
       {
@@ -115,12 +141,24 @@ export const LEVELS = [
     id: 3,
     sector: "SECTOR 03",
     name: "Medbay Wing",
+    theme: "medbay",
     floorColor: "#0e1526",
     gridColor: "#1b2740",
-    ambientLight: 0.7,
+    ambientLight: 0.62,
     objectiveHint: "Bypass the pulsing laser gates, grab the Keycard, and inspect the logs.",
     spawn: { x: 76, y: 110 },
     exit: { x: 718, y: 406, w: 46, h: 46, requiresKey: true, requiresSwitches: 0 },
+    rooms: [
+      { x: 20, y: 64, w: 180, h: 416, type: "lab", label: "CRYO LAB" },
+      { x: 220, y: 64, w: 180, h: 416, type: "corridor", label: "TRIAGE CORRIDOR" },
+      { x: 420, y: 64, w: 180, h: 416, type: "lab", label: "RESEARCH LAB" },
+      { x: 620, y: 64, w: 160, h: 416, type: "control", label: "MED CONTROL" },
+    ],
+    doors: [
+      { x: 200, y: 324, w: 20, h: 56, orientation: "v", label: "M-01" },
+      { x: 400, y: 120, w: 20, h: 56, orientation: "v", label: "M-02" },
+      { x: 600, y: 324, w: 20, h: 56, orientation: "v", label: "M-03" },
+    ],
     walls: [
       { x: 0, y: 44, w: 800, h: 20 },
       { x: 0, y: 480, w: 800, h: 20 },
@@ -132,9 +170,10 @@ export const LEVELS = [
       { x: 600, y: 64, w: 20, h: 260 },
     ],
     props: [
-      { x: 70, y: 220, w: 84, h: 34, label: "CRYO-1", color: "#1e3a5f" },
-      { x: 270, y: 380, w: 84, h: 34, label: "CRYO-2", color: "#1e3a5f" },
-      { x: 470, y: 130, w: 84, h: 34, label: "MED-BED", color: "#27324a" },
+      { x: 70, y: 220, w: 84, h: 34, label: "CRYO-1", kind: "lab", color: "#1e3a5f" },
+      { x: 270, y: 380, w: 84, h: 34, label: "CRYO-2", kind: "lab", color: "#1e3a5f" },
+      { x: 470, y: 130, w: 84, h: 34, label: "MED-BED", kind: "lab", color: "#27324a" },
+      { x: 650, y: 92, w: 96, h: 26, label: "VITALS", kind: "console", color: "#1e293b" },
     ],
     clues: [
       {
@@ -170,12 +209,23 @@ export const LEVELS = [
     id: 4,
     sector: "SECTOR 04",
     name: "Crew Quarters",
+    theme: "quarters",
     floorColor: "#141326",
     gridColor: "#232040",
-    ambientLight: 0.72,
+    ambientLight: 0.64,
     objectiveHint: "Activate 2 Security Switches and collect the Keycard to reach the Core.",
     spawn: { x: 400, y: 430 },
     exit: { x: 377, y: 74, w: 46, h: 46, requiresKey: true, requiresSwitches: 2 },
+    rooms: [
+      { x: 20, y: 160, w: 250, h: 150, type: "bay", label: "CABIN ALPHA" },
+      { x: 530, y: 160, w: 250, h: 150, type: "bay", label: "CABIN BETA" },
+      { x: 290, y: 64, w: 220, h: 416, type: "corridor", label: "CENTRAL CORRIDOR" },
+      { x: 20, y: 330, w: 270, h: 150, type: "control", label: "SECURITY DESK" },
+    ],
+    doors: [
+      { x: 270, y: 250, w: 20, h: 60, orientation: "v", label: "Q-01" },
+      { x: 510, y: 250, w: 20, h: 60, orientation: "v", label: "Q-02" },
+    ],
     walls: [
       { x: 0, y: 44, w: 800, h: 20 },
       { x: 0, y: 480, w: 800, h: 20 },
@@ -190,8 +240,9 @@ export const LEVELS = [
       { x: 510, y: 160, w: 20, h: 90 },
     ],
     props: [
-      { x: 120, y: 200, w: 86, h: 40, label: "BUNK-1", color: "#2d2a4a" },
-      { x: 594, y: 200, w: 86, h: 40, label: "BUNK-2", color: "#2d2a4a" },
+      { x: 120, y: 200, w: 86, h: 40, label: "BUNK-1", kind: "crate", color: "#2d2a4a" },
+      { x: 594, y: 200, w: 86, h: 40, label: "BUNK-2", kind: "crate", color: "#2d2a4a" },
+      { x: 56, y: 344, w: 94, h: 24, label: "SEC-CAM", kind: "console", color: "#312e81" },
     ],
     clues: [
       {
@@ -230,12 +281,22 @@ export const LEVELS = [
     id: 5,
     sector: "SECTOR 05",
     name: "Reactor Core",
+    theme: "reactor",
     floorColor: "#170e1a",
     gridColor: "#2b1930",
-    ambientLight: 0.78,
+    ambientLight: 0.68,
     objectiveHint: "Disable the 3 Containment Switches and retrieve the Final Log to end the signal.",
     spawn: { x: 80, y: 270 },
     exit: { x: 720, y: 248, w: 46, h: 46, requiresKey: false, requiresSwitches: 3 },
+    rooms: [
+      { x: 20, y: 64, w: 170, h: 416, type: "control", label: "CORE CONTROL" },
+      { x: 214, y: 64, w: 372, h: 416, type: "core", label: "REACTOR CHAMBER" },
+      { x: 610, y: 64, w: 170, h: 416, type: "corridor", label: "ESCAPE CORRIDOR" },
+    ],
+    doors: [
+      { x: 190, y: 210, w: 24, h: 120, orientation: "v", label: "R-01" },
+      { x: 586, y: 210, w: 24, h: 120, orientation: "v", label: "R-02" },
+    ],
     walls: [
       { x: 0, y: 44, w: 800, h: 20 },
       { x: 0, y: 480, w: 800, h: 20 },
@@ -250,7 +311,8 @@ export const LEVELS = [
       { x: 586, y: 330, w: 24, h: 90 },
     ],
     props: [
-      { x: 360, y: 230, w: 80, h: 80, label: "CORE", color: "#581c87" },
+      { x: 360, y: 230, w: 80, h: 80, label: "CORE", kind: "core", color: "#581c87" },
+      { x: 52, y: 132, w: 88, h: 26, label: "REACTOR", kind: "console", color: "#3b0764" },
     ],
     clues: [
       {
