@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erebus-9: Space Station Mystery</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="status-dot"></span>
+        <h1>EREBUS-9</h1>
+        <span class="subtitle">SPACE STATION MYSTERY</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-log" class="btn" title="View collected logs (L)">LOGS <span id="log-count">0/0</span></button>
+        <button id="btn-mute" class="btn" title="Toggle audio (M)">SFX: ON</button>
+        <button id="btn-restart" class="btn" title="Restart sector (R)">RESET</button>
+      </div>
+    </header>
+
+    <main class="stage-frame">
+      <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+      <div id="clue-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="clue-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span class="tag" id="clue-tag">DATA LOG</span>
+            <h2 id="clue-title">Entry</h2>
+          </div>
+          <p id="clue-body"></p>
+          <button id="btn-close-clue" class="btn primary">ACKNOWLEDGE [E / ENTER]</button>
+        </div>
+      </div>
+
+      <div id="log-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+        <div class="modal-card log-card">
+          <div class="modal-header">
+            <span class="tag">INVESTIGATION ARCHIVE</span>
+            <h2 id="log-modal-title">Recovered Evidence</h2>
+          </div>
+          <div id="log-list" class="log-list"></div>
+          <button id="btn-close-log" class="btn primary">CLOSE [ESC / L]</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="controls-bar">
+      <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</span>
+      <span><kbd>E</kbd> / <kbd>SPACE</kbd> Inspect &amp; Interact</span>
+      <span><kbd>L</kbd> Archive</span>
+      <span><kbd>R</kbd> Reset Sector</span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
