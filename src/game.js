@@ -274,6 +274,21 @@ export class Game {
       return "GUIDE: Reactor stabilized! Head to the East Airlock to advance.";
     }
 
+    if (this.currentLevel.id === 3) {
+      const leaksFixed = this.equipment.filter((e) => e.repaired).length;
+      const circOn = this.switches.every((s) => s.active);
+      if (leaksFixed < 2) {
+        return `GUIDE: Seal both O2 Leaks (${leaksFixed}/2) and use O2 stations before supplies run low!`;
+      }
+      if (!circOn) {
+        return "GUIDE: Activate the CIRCULATION switch in Life Support Control.";
+      }
+      if (!this.hasKey) {
+        return "GUIDE: Grab the LAB KEYCARD and reach the South-East Airlock.";
+      }
+      return "GUIDE: Circulation restored! Enter the green Airlock to advance.";
+    }
+
     return "";
   }
 
