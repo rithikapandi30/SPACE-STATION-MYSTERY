@@ -304,6 +304,18 @@ export class Game {
       return "GUIDE: Security cleared! Enter the North Airlock to reach the Reactor Core.";
     }
 
+    if (this.currentLevel.id === 5) {
+      const switchesDone = this.switches.filter((s) => s.active).length;
+      const eqRepaired = this.equipment.every((e) => e.repaired);
+      if (switchesDone < 3) {
+        return `GUIDE: Disable all 3 Containment Nodes (${switchesDone}/3) while countering Core Surge!`;
+      }
+      if (!eqRepaired) {
+        return "GUIDE: Repair the COOLANT VALVE [E / Click] to stabilize the Main Reactor Core.";
+      }
+      return "GUIDE: Signal severed! Enter the East Airlock to complete the mission.";
+    }
+
     return "";
   }
 
