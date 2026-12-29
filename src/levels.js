@@ -151,7 +151,9 @@ export const LEVELS = [
       { x: 310, y: 110, ax: 200, ay: 100, bx: 620, by: 100, speed: 115, radius: 13 },
       { x: 480, y: 270, ax: 470, ay: 200, bx: 660, by: 340, speed: 95, radius: 13 },
     ],
-    lasers: [],
+    lasers: [
+      { x1: 380, y1: 166, x2: 380, y2: 220, period: 2.8, onRatio: 0.45, offset: 0.4 },
+    ],
   },
   {
     id: 3,

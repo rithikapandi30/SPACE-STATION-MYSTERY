@@ -47,7 +47,7 @@ export class Renderer {
     } else if (game.state === GAME_STATE.GAME_OVER) {
       this.drawOverlay(
         "MISSION FAILED",
-        `Suit Integrity Lost • Final Score: ${game.score}`,
+        `${game.failReason} • Final Score: ${game.score}`,
         "PRESS [E / ENTER] TO RETRY",
         "#f43f5e"
       );

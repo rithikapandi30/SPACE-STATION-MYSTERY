@@ -51,6 +51,8 @@ export class Game {
     this.lastFrame = 0;
     this.keys = new Set();
     this.hitFlash = 0;
+    this.invulnTimer = 0;
+    this.failReason = "Suit Integrity Lost";
     this.particles = [];
     this.collectedLogs = [];
     this.totalClues = LEVELS.reduce((sum, lvl) => sum + lvl.clues.length, 0);
@@ -302,12 +304,13 @@ export class Game {
   update(dt) {
     this.time += dt;
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+    if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     if (this.statusTimer > 0) this.statusTimer = Math.max(0, this.statusTimer - dt);
 
     if (this.state !== GAME_STATE.PLAYING) return;
 
     if (this.resources.update(dt)) {
-      this.onPlayerHit();
+      this.onPlayerHit("Oxygen Depleted");
       this.resources.refillOxygen(100);
       return;
     }
@@ -425,18 +428,21 @@ export class Game {
     }
   }
 
-  onPlayerHit() {
+  onPlayerHit(reason = "Suit Integrity Lost") {
+    if (this.invulnTimer > 0) return;
     this.audio.playHit();
     this.spawnBurst(this.player.x, this.player.y, "#f43f5e", 14);
     this.lives -= 1;
     this.hitFlash = 0.35;
+    this.invulnTimer = 1.2;
+    this.failReason = reason;
     if (this.lives <= 0) {
       this.state = GAME_STATE.GAME_OVER;
       return;
     }
     this.player.x = this.currentLevel.spawn.x;
     this.player.y = this.currentLevel.spawn.y;
-    this.setStatus(`SUIT DAMAGED — ${this.lives} LIVES LEFT`, "#f43f5e", 1.8);
+    this.setStatus(`${reason.toUpperCase()} — ${this.lives} LIVES LEFT`, "#f43f5e", 1.8);
   }
 
   setStatus(text, color = "#38bdf8", duration = 1.8) {
@@ -457,6 +463,9 @@ export class Game {
     if (type === "oxygen" && obj.used) return { ok: false, reason: "O2 station depleted" };
     if (type === "equipment") {
       if (obj.repaired) return { ok: false, reason: "Equipment already repaired" };
+      if (this.currentLevel.id === 2 && this.switches.filter((s) => s.active).length < 2) {
+        return { ok: false, reason: "Trace both switches first" };
+      }
       if (this.resources.repairKits <= 0) return { ok: false, reason: "Need 1 Repair Kit" };
     }
     return { ok: true };
