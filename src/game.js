@@ -244,20 +244,35 @@ export class Game {
   }
 
   getGuidedInstruction() {
-    if (this.currentLevel.id !== 1) return "";
-    const cluesRead = this.clues.filter((c) => c.collected).length;
-    const eqRepaired = this.equipment.every((e) => e.repaired);
+    if (this.currentLevel.id === 1) {
+      const cluesRead = this.clues.filter((c) => c.collected).length;
+      const eqRepaired = this.equipment.every((e) => e.repaired);
 
-    if (cluesRead === 0) {
-      return "GUIDE: Move with WASD / Arrows (or Click) to the glowing Data Log and press [E].";
+      if (cluesRead === 0) {
+        return "GUIDE: Move with WASD / Arrows (or Click) to the glowing Data Log and press [E].";
+      }
+      if (!eqRepaired) {
+        return "GUIDE: Identify & repair the sparking Power Malfunction [E / Click] using a Repair Kit.";
+      }
+      if (!this.hasKey) {
+        return "GUIDE: Collect the cyan Keycard [E / Click] to unlock the North-East Airlock.";
+      }
+      return "GUIDE: Airlock unlocked! Avoid the slow patrol drone and enter the green Airlock.";
     }
-    if (!eqRepaired) {
-      return "GUIDE: Identify & repair the sparking Power Malfunction [E / Click] using a Repair Kit.";
+
+    if (this.currentLevel.id === 2) {
+      const switchesDone = this.switches.filter((s) => s.active).length;
+      const eqRepaired = this.equipment.every((e) => e.repaired);
+      if (switchesDone < 2) {
+        return `GUIDE: Activate both Fault Trace Switches (${switchesDone}/2) while watching your O2!`;
+      }
+      if (!eqRepaired) {
+        return "GUIDE: Fault traced! Repair the REACTOR FAULT [E / Click] using your limited Repair Kit.";
+      }
+      return "GUIDE: Reactor stabilized! Head to the East Airlock to advance.";
     }
-    if (!this.hasKey) {
-      return "GUIDE: Collect the cyan Keycard [E / Click] to unlock the North-East Airlock.";
-    }
-    return "GUIDE: Airlock unlocked! Avoid the slow patrol drone and enter the green Airlock.";
+
+    return "";
   }
 
   get entities() {
