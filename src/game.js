@@ -289,6 +289,21 @@ export class Game {
       return "GUIDE: Circulation restored! Enter the green Airlock to advance.";
     }
 
+    if (this.currentLevel.id === 4) {
+      const switchesDone = this.switches.filter((s) => s.active).length;
+      const eqRepaired = this.equipment.every((e) => e.repaired);
+      if (switchesDone < 2) {
+        return `GUIDE: Activate both Security Locks (${switchesDone}/2) while dodging drones & Mag Drift.`;
+      }
+      if (!eqRepaired) {
+        return "GUIDE: Repair the COMMS ARRAY [E / Click] in the Terminal Hub.";
+      }
+      if (!this.hasKey) {
+        return "GUIDE: Grab the CORE KEYCARD in the center corridor and reach the North Airlock.";
+      }
+      return "GUIDE: Security cleared! Enter the North Airlock to reach the Reactor Core.";
+    }
+
     return "";
   }
 
