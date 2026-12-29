@@ -8,6 +8,8 @@ const btnPlay = document.getElementById("btn-play");
 const btnLevels = document.getElementById("btn-levels");
 const btnHowto = document.getElementById("btn-howto");
 const btnSettings = document.getElementById("btn-settings");
+const btnMusic = document.getElementById("btn-music");
+const btnSettingsMusic = document.getElementById("btn-settings-music");
 const btnSettingsSfx = document.getElementById("btn-settings-sfx");
 const btnClearSave = document.getElementById("btn-clear-save");
 const clueModal = document.getElementById("clue-modal");
@@ -105,6 +107,7 @@ btnLevels.addEventListener("click", () => {
 
 btnHowto.addEventListener("click", () => showMenuView("menu-howto"));
 btnSettings.addEventListener("click", () => {
+  btnSettingsMusic.textContent = game.audio.musicMuted ? "AMBIENT MUSIC: OFF" : "AMBIENT MUSIC: ON";
   btnSettingsSfx.textContent = game.audio.muted ? "SOUND EFFECTS: OFF" : "SOUND EFFECTS: ON";
   showMenuView("menu-settings");
 });
@@ -112,6 +115,14 @@ btnSettings.addEventListener("click", () => {
 document.querySelectorAll("[data-back]").forEach((btn) => {
   btn.addEventListener("click", () => showMenuView(btn.dataset.back));
 });
+
+function syncMusicButtons(muted) {
+  btnMusic.textContent = muted ? "MUSIC: OFF" : "MUSIC: ON";
+  btnSettingsMusic.textContent = muted ? "AMBIENT MUSIC: OFF" : "AMBIENT MUSIC: ON";
+}
+
+btnMusic.addEventListener("click", () => syncMusicButtons(game.audio.toggleMusic()));
+btnSettingsMusic.addEventListener("click", () => syncMusicButtons(game.audio.toggleMusic()));
 
 btnSettingsSfx.addEventListener("click", () => {
   const muted = game.audio.toggleMute();

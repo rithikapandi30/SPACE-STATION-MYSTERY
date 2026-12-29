@@ -2,6 +2,9 @@ export class SoundEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.musicMuted = false;
+    this.musicStarted = false;
+    this.musicGain = null;
   }
 
   ensureContext() {
@@ -14,6 +17,43 @@ export class SoundEngine {
     if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
+  }
+
+  startMusic() {
+    this.ensureContext();
+    if (!this.ctx || this.musicStarted) return;
+    this.musicStarted = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 320;
+
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = this.musicMuted ? 0 : 0.035;
+
+    const osc1 = this.ctx.createOscillator();
+    osc1.type = "sine";
+    osc1.frequency.value = 55; // A1 deep space hum
+
+    const osc2 = this.ctx.createOscillator();
+    osc2.type = "triangle";
+    osc2.frequency.value = 82.41; // E2 fifth
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(this.musicGain);
+    this.musicGain.connect(this.ctx.destination);
+
+    osc1.start();
+    osc2.start();
+  }
+
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted;
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.035, this.ctx.currentTime, 0.08);
+    }
+    return this.musicMuted;
   }
 
   toggleMute() {

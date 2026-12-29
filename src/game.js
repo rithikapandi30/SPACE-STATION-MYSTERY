@@ -109,6 +109,7 @@ export class Game {
     this.loadLevel(index);
     this.state = GAME_STATE.PLAYING;
     this.audio.ensureContext();
+    this.audio.startMusic();
     this.audio.playUnlock();
   }
 
@@ -441,6 +442,18 @@ export class Game {
 
       const ny = Math.max(HUD_HEIGHT + PLAYER_RADIUS, Math.min(CANVAS_HEIGHT - PLAYER_RADIUS, this.player.y + dy * PLAYER_SPEED * dt));
       if (!this.collidesWithWalls(this.player.x, ny)) this.player.y = ny;
+
+      if (Math.random() < 0.35) {
+        this.particles.push({
+          x: this.player.x - dx * 8 + (Math.random() - 0.5) * 4,
+          y: this.player.y - dy * 8 + (Math.random() - 0.5) * 4,
+          vx: -dx * 18,
+          vy: -dy * 18,
+          color: "rgba(56, 189, 248, 0.55)",
+          life: 0.25,
+          maxLife: 0.25,
+        });
+      }
     } else if (this.moveTarget) {
       const tx = this.moveTarget.x - this.player.x;
       const ty = this.moveTarget.y - this.player.y;
