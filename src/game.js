@@ -47,6 +47,7 @@ export class Game {
     this.unlockedLevel = 1;
     this.score = 0;
     this.lives = 3;
+    this.elapsedTime = 0;
     this.time = 0;
     this.lastFrame = 0;
     this.keys = new Set();
@@ -175,6 +176,7 @@ export class Game {
         this.collectedLogs = [];
         this.score = 0;
         this.lives = 3;
+        this.elapsedTime = 0;
         this.loadLevel(0);
         this.state = GAME_STATE.PLAYING;
         return;
@@ -229,6 +231,7 @@ export class Game {
         this.collectedLogs = [];
         this.score = 0;
         this.lives = 3;
+        this.elapsedTime = 0;
         this.loadLevel(0);
         this.state = GAME_STATE.PLAYING;
         return;
@@ -356,6 +359,8 @@ export class Game {
     if (this.statusTimer > 0) this.statusTimer = Math.max(0, this.statusTimer - dt);
 
     if (this.state !== GAME_STATE.PLAYING) return;
+
+    this.elapsedTime += dt;
 
     if (this.resources.update(dt)) {
       this.onPlayerHit("Oxygen Depleted");

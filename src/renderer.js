@@ -635,38 +635,51 @@ export class Renderer {
     ctx.lineTo(CANVAS_WIDTH, HUD_HEIGHT);
     ctx.stroke();
 
-    ctx.font = "700 12px ui-monospace, monospace";
+    ctx.font = "700 11px ui-monospace, monospace";
     ctx.fillStyle = "#38bdf8";
-    ctx.fillText(`${level.sector} // ${level.name.toUpperCase()}`, 16, 26);
+    ctx.fillText(`S0${level.id}: ${level.name.toUpperCase()}`, 12, 18);
 
-    // O2 & Repair Kit resource bar
+    // Mission timer (MM:SS)
+    const totalSec = Math.floor(game.elapsedTime || 0);
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+    const secs = String(totalSec % 60).padStart(2, "0");
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(`TIME ${mins}:${secs}  •  PTS ${game.score}  •  ♥${game.lives}`, 12, 34);
+
+    // O2 & Repair Kit resource bar + Low O2 warning
     const o2Pct = Math.round(game.resources.oxygen);
-    const o2Color = o2Pct <= 25 ? "#ef4444" : "#38bdf8";
+    const lowO2 = o2Pct <= 25;
+    const o2Color = lowO2 ? "#ef4444" : "#38bdf8";
     ctx.fillStyle = "#1e293b";
-    ctx.fillRect(270, 14, 96, 14);
+    ctx.fillRect(290, 10, 96, 12);
     ctx.fillStyle = o2Color;
-    ctx.fillRect(270, 14, (96 * o2Pct) / 100, 14);
+    ctx.fillRect(290, 10, (96 * o2Pct) / 100, 12);
     ctx.strokeStyle = "#334155";
-    ctx.strokeRect(270, 14, 96, 14);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "700 10px ui-monospace, monospace";
-    ctx.fillText(`O2 ${o2Pct}% • KITS:${game.resources.repairKits} • PTS:${game.score} • ♥${game.lives}`, 372, 25);
+    ctx.strokeRect(290, 10, 96, 12);
 
-    // Objectives readout
+    ctx.fillStyle = lowO2 && Math.sin(game.time * 10) > 0 ? "#ef4444" : "#e2e8f0";
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.fillText(lowO2 ? `LOW O2! ${o2Pct}%  •  KITS:${game.resources.repairKits}` : `O2 ${o2Pct}%  •  KITS:${game.resources.repairKits}`, 290, 35);
+
+    // Objectives progress readout
     const parts = [];
     if (level.exit.requiresKey) {
-      parts.push(game.hasKey ? "KEYCARD: OK" : "KEYCARD: NEED");
+      parts.push(game.hasKey ? "KEY:OK" : "KEY:NEED");
     }
     if (level.exit.requiresSwitches > 0) {
       const done = game.switches.filter((s) => s.active).length;
-      parts.push(`SWITCHES: ${done}/${level.exit.requiresSwitches}`);
+      parts.push(`SW:${done}/${level.exit.requiresSwitches}`);
+    }
+    if (level.exit.requiresRepairs > 0) {
+      const rep = game.equipment.filter((e) => e.repaired).length;
+      parts.push(`FIX:${rep}/${level.exit.requiresRepairs}`);
     }
     const cluesFound = game.clues.filter((c) => c.collected).length;
-    parts.push(`LOGS: ${cluesFound}/${game.clues.length}`);
+    parts.push(`LOG:${cluesFound}/${game.clues.length}`);
 
     ctx.textAlign = "right";
     ctx.fillStyle = game.isExitUnlocked() ? "#10b981" : "#cbd5e1";
-    ctx.fillText(parts.join("   |   "), CANVAS_WIDTH - 16, 26);
+    ctx.fillText(parts.join(" | "), CANVAS_WIDTH - 12, 26);
     ctx.textAlign = "left";
   }
 
