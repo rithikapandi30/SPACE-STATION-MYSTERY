@@ -22,6 +22,8 @@ export class Renderer {
     this.drawExit(level, game.isExitUnlocked());
     this.drawLasers(game.lasers, game.time);
     this.drawSwitches(game.switches, game.time);
+    this.drawEquipment(game.equipment, game.time);
+    this.drawOxygenStations(game.oxygenStations, game.time);
     this.drawKeycards(game.keycards, game.time);
     this.drawClues(game.clues, game.time);
     this.drawWalls(level);
@@ -341,6 +343,52 @@ export class Renderer {
     }
   }
 
+  drawEquipment(equipment, time) {
+    if (!equipment) return;
+    const ctx = this.ctx;
+    for (const eq of equipment) {
+      const color = eq.repaired ? "#10b981" : (Math.sin(time * 8) > 0 ? "#f59e0b" : "#ef4444");
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(eq.x - 13, eq.y - 10, 26, 20);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(eq.x - 13, eq.y - 10, 26, 20);
+
+      ctx.fillStyle = color;
+      ctx.font = "700 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(eq.repaired ? "OK" : "ERR", eq.x, eq.y + 3);
+      ctx.textAlign = "left";
+    }
+  }
+
+  drawOxygenStations(stations, time) {
+    if (!stations) return;
+    const ctx = this.ctx;
+    for (const o of stations) {
+      const color = o.used ? "#334155" : "#38bdf8";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+      if (!o.used) {
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, 13 + Math.sin(time * 4) * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#082f49";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = "700 8px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("O2", o.x, o.y + 3);
+      ctx.textAlign = "left";
+    }
+  }
+
   drawLasers(lasers, time) {
     const ctx = this.ctx;
     for (const l of lasers) {
@@ -508,6 +556,19 @@ export class Renderer {
     ctx.font = "700 12px ui-monospace, monospace";
     ctx.fillStyle = "#38bdf8";
     ctx.fillText(`${level.sector} // ${level.name.toUpperCase()}`, 16, 26);
+
+    // O2 & Repair Kit resource bar
+    const o2Pct = Math.round(game.resources.oxygen);
+    const o2Color = o2Pct <= 25 ? "#ef4444" : "#38bdf8";
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(270, 14, 96, 14);
+    ctx.fillStyle = o2Color;
+    ctx.fillRect(270, 14, (96 * o2Pct) / 100, 14);
+    ctx.strokeStyle = "#334155";
+    ctx.strokeRect(270, 14, 96, 14);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.fillText(`O2 ${o2Pct}%  •  KITS:${game.resources.repairKits}`, 376, 25);
 
     // Objectives readout
     const parts = [];

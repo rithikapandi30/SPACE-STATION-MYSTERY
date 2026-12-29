@@ -10,6 +10,7 @@ import {
 import { LEVELS } from "./levels.js";
 import { Renderer } from "./renderer.js";
 import { SoundEngine } from "./audio.js";
+import { ResourceManager, InteractionSystem } from "./mechanics.js";
 
 function dist(ax, ay, bx, by) {
   return Math.hypot(ax - bx, ay - by);
@@ -37,6 +38,8 @@ export class Game {
     this.ctx = canvas.getContext("2d");
     this.renderer = new Renderer(this.ctx);
     this.audio = new SoundEngine();
+    this.resources = new ResourceManager();
+    this.interactions = new InteractionSystem({ interactRadius: INTERACT_RADIUS });
     this.ui = ui;
 
     this.state = GAME_STATE.TITLE;
@@ -73,8 +76,11 @@ export class Game {
     }));
     this.keycards = lvl.keycards.map((k) => ({ ...k, collected: false }));
     this.switches = lvl.switches.map((s) => ({ ...s, active: false }));
+    this.equipment = (lvl.equipment || []).map((eq) => ({ ...eq, repaired: false }));
+    this.oxygenStations = (lvl.oxygenStations || []).map((o) => ({ ...o, used: false }));
     this.drones = lvl.drones.map((d) => ({ ...d, dir: 1 }));
     this.lasers = lvl.lasers.map((l) => ({ ...l }));
+    this.resources.reset(lvl.repairKits ?? 1);
     this.particles = [];
     this.hitFlash = 0;
     this.nearbyPrompt = "";
@@ -226,17 +232,18 @@ export class Game {
     });
   }
 
+  get entities() {
+    return {
+      clues: this.clues,
+      keycards: this.keycards,
+      switches: this.switches,
+      equipment: this.equipment,
+      oxygenStations: this.oxygenStations,
+    };
+  }
+
   findObjectAt(x, y) {
-    for (const c of this.clues) {
-      if (!c.collected && dist(x, y, c.x, c.y) <= 20) return { type: "clue", obj: c };
-    }
-    for (const k of this.keycards) {
-      if (!k.collected && dist(x, y, k.x, k.y) <= 20) return { type: "keycard", obj: k };
-    }
-    for (const s of this.switches) {
-      if (!s.active && dist(x, y, s.x, s.y) <= 20) return { type: "switch", obj: s };
-    }
-    return null;
+    return this.interactions.findTargetAt(x, y, this.entities, 20);
   }
 
   updateHover() {
@@ -254,6 +261,12 @@ export class Game {
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
 
     if (this.state !== GAME_STATE.PLAYING) return;
+
+    if (this.resources.update(dt)) {
+      this.onPlayerHit();
+      this.resources.refillOxygen(100);
+      return;
+    }
 
     this.updatePlayer(dt);
     this.updateDrones(dt);
@@ -396,50 +409,44 @@ export class Game {
       if (this.isExitUnlocked()) this.audio.playUnlock();
       return true;
     }
+    if (type === "equipment" && !obj.repaired) {
+      if (!this.resources.consumeRepairKit()) {
+        this.audio.playHit();
+        return false;
+      }
+      obj.repaired = true;
+      this.audio.playUnlock();
+      this.spawnBurst(obj.x, obj.y, "#10b981", 14);
+      return true;
+    }
+    if (type === "oxygen" && !obj.used) {
+      obj.used = true;
+      this.resources.refillOxygen(45);
+      this.audio.playClue();
+      this.spawnBurst(obj.x, obj.y, "#38bdf8", 12);
+      return true;
+    }
     return false;
   }
 
   interact() {
-    for (const c of this.clues) {
-      if (!c.collected && dist(this.player.x, this.player.y, c.x, c.y) <= INTERACT_RADIUS) {
-        this.interactWith("clue", c);
-        return;
-      }
-    }
-    for (const k of this.keycards) {
-      if (!k.collected && dist(this.player.x, this.player.y, k.x, k.y) <= INTERACT_RADIUS) {
-        this.interactWith("keycard", k);
-        return;
-      }
-    }
-    for (const s of this.switches) {
-      if (!s.active && dist(this.player.x, this.player.y, s.x, s.y) <= INTERACT_RADIUS) {
-        this.interactWith("switch", s);
-        return;
-      }
+    const target = this.interactions.findTargetAt(
+      this.player.x,
+      this.player.y,
+      this.entities,
+      INTERACT_RADIUS
+    );
+    if (target) {
+      this.interactWith(target.type, target.obj);
     }
   }
 
   updateNearbyPrompt() {
-    for (const c of this.clues) {
-      if (!c.collected && dist(this.player.x, this.player.y, c.x, c.y) <= INTERACT_RADIUS) {
-        this.nearbyPrompt = `[E] Read ${c.tag}`;
-        return;
-      }
-    }
-    for (const k of this.keycards) {
-      if (!k.collected && dist(this.player.x, this.player.y, k.x, k.y) <= INTERACT_RADIUS) {
-        this.nearbyPrompt = `[E] Pick up ${k.label}`;
-        return;
-      }
-    }
-    for (const s of this.switches) {
-      if (!s.active && dist(this.player.x, this.player.y, s.x, s.y) <= INTERACT_RADIUS) {
-        this.nearbyPrompt = `[E] Activate ${s.label}`;
-        return;
-      }
-    }
-    this.nearbyPrompt = "";
+    this.nearbyPrompt = this.interactions.getNearbyPrompt(
+      this.player,
+      this.entities,
+      this.resources
+    );
   }
 
   spawnBurst(x, y, color, count) {

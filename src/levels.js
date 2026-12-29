@@ -64,6 +64,13 @@ export const LEVELS = [
       { id: "l1-k1", x: 300, y: 230, label: "BAY KEYCARD" },
     ],
     switches: [],
+    equipment: [
+      { id: "l1-eq1", x: 240, y: 240, label: "AIRLOCK RELAY" },
+    ],
+    oxygenStations: [
+      { id: "l1-o1", x: 110, y: 340 },
+    ],
+    repairKits: 1,
     drones: [
       { x: 640, y: 200, ax: 640, ay: 110, bx: 640, by: 245, speed: 78, radius: 13 },
     ],
@@ -131,6 +138,13 @@ export const LEVELS = [
       { id: "l2-s1", x: 120, y: 104, label: "PUMP A" },
       { id: "l2-s2", x: 515, y: 440, label: "PUMP B" },
     ],
+    equipment: [
+      { id: "l2-eq1", x: 310, y: 310, label: "SCRUBBER UNIT" },
+    ],
+    oxygenStations: [
+      { id: "l2-o1", x: 640, y: 420 },
+    ],
+    repairKits: 1,
     drones: [
       { x: 310, y: 110, ax: 200, ay: 100, bx: 620, by: 100, speed: 115, radius: 13 },
       { x: 480, y: 270, ax: 470, ay: 200, bx: 660, by: 340, speed: 95, radius: 13 },
@@ -197,6 +211,13 @@ export const LEVELS = [
       { id: "l3-k1", x: 310, y: 110, label: "MED KEYCARD" },
     ],
     switches: [],
+    equipment: [
+      { id: "l3-eq1", x: 470, y: 200, label: "CRYO REGULATOR" },
+    ],
+    oxygenStations: [
+      { id: "l3-o1", x: 130, y: 300 },
+    ],
+    repairKits: 1,
     drones: [
       { x: 700, y: 200, ax: 690, ay: 110, bx: 690, by: 360, speed: 120, radius: 13 },
     ],
@@ -269,6 +290,13 @@ export const LEVELS = [
       { id: "l4-s1", x: 110, y: 400, label: "LOCK A" },
       { id: "l4-s2", x: 690, y: 96, label: "LOCK B" },
     ],
+    equipment: [
+      { id: "l4-eq1", x: 200, y: 410, label: "COMMS ARRAY" },
+    ],
+    oxygenStations: [
+      { id: "l4-o1", x: 620, y: 420 },
+    ],
+    repairKits: 1,
     drones: [
       { x: 400, y: 170, ax: 320, ay: 170, bx: 480, by: 170, speed: 125, radius: 13 },
       { x: 400, y: 340, ax: 210, ay: 350, bx: 590, by: 350, speed: 145, radius: 13 },
@@ -329,6 +357,13 @@ export const LEVELS = [
       { id: "l5-s2", x: 400, y: 430, label: "NODE 2" },
       { id: "l5-s3", x: 670, y: 100, label: "NODE 3" },
     ],
+    equipment: [
+      { id: "l5-eq1", x: 100, y: 390, label: "COOLANT VALVE" },
+    ],
+    oxygenStations: [
+      { id: "l5-o1", x: 680, y: 410 },
+    ],
+    repairKits: 1,
     drones: [
       { x: 280, y: 150, ax: 270, ay: 110, bx: 270, by: 430, speed: 150, radius: 13 },
       { x: 520, y: 380, ax: 530, ay: 110, bx: 530, by: 430, speed: 150, radius: 13 },
