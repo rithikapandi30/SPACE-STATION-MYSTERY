@@ -34,6 +34,7 @@ export class Renderer {
     this.drawPrompt(game.nearbyPrompt);
     this.drawLighting(game.player, level);
     this.drawParticles(game.particles);
+    this.drawStatusToast(game);
     this.drawHud(game);
 
     if (game.state === GAME_STATE.LEVEL_CLEAR) {
@@ -538,6 +539,26 @@ export class Renderer {
       ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
     }
     ctx.globalAlpha = 1;
+  }
+
+  drawStatusToast(game) {
+    if (!game.statusMessage || game.statusTimer <= 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, game.statusTimer * 2);
+    ctx.font = "700 11px ui-monospace, monospace";
+    const w = ctx.measureText(game.statusMessage).width + 24;
+    const x = (CANVAS_WIDTH - w) / 2;
+    const y = HUD_HEIGHT + 10;
+    ctx.fillStyle = "rgba(8, 16, 31, 0.92)";
+    ctx.strokeStyle = game.statusColor;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x, y, w, 24);
+    ctx.strokeRect(x, y, w, 24);
+    ctx.fillStyle = game.statusColor;
+    ctx.textAlign = "center";
+    ctx.fillText(game.statusMessage, CANVAS_WIDTH / 2, y + 16);
+    ctx.restore();
   }
 
   drawHud(game) {

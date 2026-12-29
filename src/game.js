@@ -52,6 +52,9 @@ export class Game {
     this.collectedLogs = [];
     this.totalClues = LEVELS.reduce((sum, lvl) => sum + lvl.clues.length, 0);
     this.nearbyPrompt = "";
+    this.statusMessage = "";
+    this.statusTimer = 0;
+    this.statusColor = "#38bdf8";
     this.mouse = { x: 400, y: 250, active: false };
     this.moveTarget = null;
     this.hoveredObject = null;
@@ -259,6 +262,7 @@ export class Game {
   update(dt) {
     this.time += dt;
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+    if (this.statusTimer > 0) this.statusTimer = Math.max(0, this.statusTimer - dt);
 
     if (this.state !== GAME_STATE.PLAYING) return;
 
@@ -338,6 +342,9 @@ export class Game {
     for (const w of this.currentLevel.walls) {
       if (circleRectCollide(x, y, PLAYER_RADIUS, w)) return true;
     }
+    for (const p of this.currentLevel.props) {
+      if (circleRectCollide(x, y, PLAYER_RADIUS, p)) return true;
+    }
     return false;
   }
 
@@ -384,46 +391,81 @@ export class Game {
     this.hitFlash = 0.35;
   }
 
+  setStatus(text, color = "#38bdf8", duration = 1.8) {
+    this.statusMessage = text;
+    this.statusColor = color;
+    this.statusTimer = duration;
+  }
+
+  validateInteraction(type, obj) {
+    if (!obj) return { ok: false, reason: "Nothing to interact with" };
+    const d = dist(this.player.x, this.player.y, obj.x, obj.y);
+    if (d > INTERACT_RADIUS + 8) {
+      return { ok: false, reason: "Move closer to interact" };
+    }
+    if (type === "clue" && obj.collected) return { ok: false, reason: "Log already recovered" };
+    if (type === "keycard" && obj.collected) return { ok: false, reason: "Keycard already collected" };
+    if (type === "switch" && obj.active) return { ok: false, reason: "Switch already active" };
+    if (type === "oxygen" && obj.used) return { ok: false, reason: "O2 station depleted" };
+    if (type === "equipment") {
+      if (obj.repaired) return { ok: false, reason: "Equipment already repaired" };
+      if (this.resources.repairKits <= 0) return { ok: false, reason: "Need 1 Repair Kit" };
+    }
+    return { ok: true };
+  }
+
   interactWith(type, obj) {
-    if (type === "clue" && !obj.collected) {
+    const check = this.validateInteraction(type, obj);
+    if (!check.ok) {
+      this.audio.playHit();
+      this.setStatus(check.reason.toUpperCase(), "#f43f5e", 1.5);
+      return false;
+    }
+
+    if (type === "clue") {
       obj.collected = true;
       this.collectedLogs.push({ id: obj.id, title: obj.title, tag: obj.tag, text: obj.text });
       this.ui.updateLogCount(this.collectedLogs.length, this.totalClues);
       this.audio.playClue();
       this.spawnBurst(obj.x, obj.y, "#f59e0b", 12);
+      this.setStatus(`LOG RECOVERED: ${obj.tag}`, "#f59e0b");
       this.state = GAME_STATE.CLUE;
       this.ui.showClue(obj);
       return true;
     }
-    if (type === "keycard" && !obj.collected) {
+    if (type === "keycard") {
       obj.collected = true;
       this.hasKey = true;
       this.audio.playUnlock();
       this.spawnBurst(obj.x, obj.y, "#22d3ee", 14);
+      this.setStatus(`KEYCARD ACQUIRED: ${obj.label}`, "#22d3ee");
       return true;
     }
-    if (type === "switch" && !obj.active) {
+    if (type === "switch") {
       obj.active = true;
       this.audio.playSwitch();
       this.spawnBurst(obj.x, obj.y, "#10b981", 12);
+      this.setStatus(
+        this.isExitUnlocked() ? "AIRLOCK UNLOCKED!" : `ACTIVATED: ${obj.label}`,
+        "#10b981"
+      );
       if (this.isExitUnlocked()) this.audio.playUnlock();
       return true;
     }
-    if (type === "equipment" && !obj.repaired) {
-      if (!this.resources.consumeRepairKit()) {
-        this.audio.playHit();
-        return false;
-      }
+    if (type === "equipment") {
+      this.resources.consumeRepairKit();
       obj.repaired = true;
       this.audio.playUnlock();
       this.spawnBurst(obj.x, obj.y, "#10b981", 14);
+      this.setStatus(`REPAIRED: ${obj.label}`, "#10b981");
       return true;
     }
-    if (type === "oxygen" && !obj.used) {
+    if (type === "oxygen") {
       obj.used = true;
       this.resources.refillOxygen(45);
       this.audio.playClue();
       this.spawnBurst(obj.x, obj.y, "#38bdf8", 12);
+      this.setStatus("O2 REFILLED (+45%)", "#38bdf8");
       return true;
     }
     return false;
