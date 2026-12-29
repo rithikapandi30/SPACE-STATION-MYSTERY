@@ -384,6 +384,22 @@ export class Game {
       this.player.angle = Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
     }
 
+    // Apply smooth directional drift from active vent/magnetic zones with reliable wall sliding
+    for (const vz of this.currentLevel.ventZones || []) {
+      if (
+        this.player.x >= vz.x &&
+        this.player.x <= vz.x + vz.w &&
+        this.player.y >= vz.y &&
+        this.player.y <= vz.y + vz.h
+      ) {
+        const vx = Math.max(PLAYER_RADIUS, Math.min(CANVAS_WIDTH - PLAYER_RADIUS, this.player.x + vz.vx * dt));
+        if (!this.collidesWithWalls(vx, this.player.y)) this.player.x = vx;
+
+        const vy = Math.max(HUD_HEIGHT + PLAYER_RADIUS, Math.min(CANVAS_HEIGHT - PLAYER_RADIUS, this.player.y + vz.vy * dt));
+        if (!this.collidesWithWalls(this.player.x, vy)) this.player.y = vy;
+      }
+    }
+
     // Auto-check exit
     const e = this.currentLevel.exit;
     if (this.isExitUnlocked() && circleRectCollide(this.player.x, this.player.y, PLAYER_RADIUS, e)) {

@@ -17,6 +17,7 @@ export class Renderer {
     const level = game.currentLevel;
     this.drawFloor(level, game.time);
     this.drawRooms(level);
+    this.drawVentZones(level.ventZones, game.time);
     this.drawDoors(level, game.time);
     this.drawProps(level, game.time);
     this.drawExit(level, game.isExitUnlocked());
@@ -203,6 +204,39 @@ export class Renderer {
         ctx.font = "700 10px ui-monospace, monospace";
         ctx.fillText(r.label, r.x + 10, r.y + 18);
       }
+    }
+  }
+
+  drawVentZones(ventZones, time) {
+    if (!ventZones) return;
+    const ctx = this.ctx;
+    for (const vz of ventZones) {
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
+      ctx.fillRect(vz.x, vz.y, vz.w, vz.h);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(vz.x, vz.y, vz.w, vz.h);
+      ctx.setLineDash([]);
+
+      // Animated drift lines
+      const angle = Math.atan2(vz.vy, vz.vx);
+      const speed = Math.hypot(vz.vx, vz.vy);
+      const offset = (time * speed * 0.6) % 36;
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
+      ctx.lineWidth = 1.5;
+      for (let gx = vz.x + 24; gx < vz.x + vz.w - 16; gx += 44) {
+        for (let gy = vz.y + 24; gy < vz.y + vz.h - 16; gy += 36) {
+          const px = gx + Math.cos(angle) * offset * 0.4;
+          const py = gy + Math.sin(angle) * offset * 0.4;
+          ctx.beginPath();
+          ctx.moveTo(px - Math.cos(angle) * 6, py - Math.sin(angle) * 6);
+          ctx.lineTo(px + Math.cos(angle) * 6, py + Math.sin(angle) * 6);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
     }
   }
 

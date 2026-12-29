@@ -234,6 +234,9 @@ export const LEVELS = [
       { x1: 220, y1: 190, x2: 400, y2: 190, period: 2.6, onRatio: 0.55, offset: 0 },
       { x1: 420, y1: 260, x2: 600, y2: 260, period: 2.6, onRatio: 0.55, offset: 1.3 },
     ],
+    ventZones: [
+      { x: 220, y: 200, w: 180, h: 140, vx: 0, vy: 58, label: "O2 VENT" },
+    ],
   },
   {
     id: 4,
@@ -313,6 +316,9 @@ export const LEVELS = [
     lasers: [
       { x1: 290, y1: 240, x2: 510, y2: 240, period: 3.0, onRatio: 0.45, offset: 0.5 },
     ],
+    ventZones: [
+      { x: 290, y: 120, w: 220, h: 110, vx: 65, vy: 0, label: "MAG DRIFT" },
+    ],
   },
   {
     id: 5,
@@ -380,6 +386,9 @@ export const LEVELS = [
     lasers: [
       { x1: 214, y1: 270, x2: 350, y2: 270, period: 2.2, onRatio: 0.5, offset: 0 },
       { x1: 450, y1: 270, x2: 586, y2: 270, period: 2.2, onRatio: 0.5, offset: 1.1 },
+    ],
+    ventZones: [
+      { x: 220, y: 110, w: 360, h: 90, vx: -72, vy: 0, label: "CORE SURGE" },
     ],
   },
 ];
