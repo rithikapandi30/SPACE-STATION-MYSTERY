@@ -27,6 +27,8 @@ export class Renderer {
     this.drawWalls(level);
     this.drawDrones(game.drones, game.time);
     this.drawPlayer(game.player, game.hitFlash);
+    this.drawMoveTarget(game.moveTarget, game.time);
+    this.drawHoverRing(game.hoveredObject, game.time);
     this.drawPrompt(game.nearbyPrompt);
     this.drawLighting(game.player, level);
     this.drawParticles(game.particles);
@@ -424,6 +426,31 @@ export class Renderer {
     ctx.beginPath();
     ctx.arc(5, 0, 5, -Math.PI / 2, Math.PI / 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  drawMoveTarget(target, time) {
+    if (!target) return;
+    const ctx = this.ctx;
+    const r = 6 + Math.sin(time * 8) * 2;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  drawHoverRing(hovered, time) {
+    if (!hovered) return;
+    const ctx = this.ctx;
+    const r = 19 + Math.sin(time * 7) * 2;
+    ctx.save();
+    ctx.strokeStyle = "#e0f2fe";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(hovered.obj.x, hovered.obj.y, r, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 

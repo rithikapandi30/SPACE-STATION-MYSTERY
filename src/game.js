@@ -49,6 +49,9 @@ export class Game {
     this.collectedLogs = [];
     this.totalClues = LEVELS.reduce((sum, lvl) => sum + lvl.clues.length, 0);
     this.nearbyPrompt = "";
+    this.mouse = { x: 400, y: 250, active: false };
+    this.moveTarget = null;
+    this.hoveredObject = null;
 
     this.loadLevel(0);
     this.bindInputs();
@@ -162,6 +165,88 @@ export class Game {
     window.addEventListener("keyup", (e) => {
       this.keys.delete(e.key.toLowerCase());
     });
+
+    const toCanvasCoords = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH,
+        y: ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT,
+      };
+    };
+
+    this.canvas.addEventListener("mousemove", (e) => {
+      const pos = toCanvasCoords(e);
+      this.mouse.x = pos.x;
+      this.mouse.y = pos.y;
+      this.mouse.active = true;
+      this.updateHover();
+    });
+
+    this.canvas.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      const pos = toCanvasCoords(e);
+      this.mouse.x = pos.x;
+      this.mouse.y = pos.y;
+      this.mouse.active = true;
+
+      if (this.state === GAME_STATE.TITLE) {
+        this.audio.ensureContext();
+        this.state = GAME_STATE.PLAYING;
+        this.audio.playUnlock();
+        return;
+      }
+
+      if (this.state === GAME_STATE.LEVEL_CLEAR) {
+        this.loadLevel(this.levelIndex + 1);
+        this.state = GAME_STATE.PLAYING;
+        return;
+      }
+
+      if (this.state === GAME_STATE.VICTORY) {
+        this.collectedLogs = [];
+        this.loadLevel(0);
+        this.state = GAME_STATE.PLAYING;
+        return;
+      }
+
+      if (this.state !== GAME_STATE.PLAYING) return;
+
+      // Clicking directly on an interactive object interacts if close, or walks toward it
+      const hit = this.findObjectAt(pos.x, pos.y);
+      if (hit) {
+        if (dist(this.player.x, this.player.y, hit.obj.x, hit.obj.y) <= INTERACT_RADIUS + 8) {
+          this.interactWith(hit.type, hit.obj);
+          this.moveTarget = null;
+        } else {
+          this.moveTarget = { x: hit.obj.x, y: hit.obj.y, autoInteract: hit };
+        }
+      } else if (pos.y > HUD_HEIGHT) {
+        this.moveTarget = { x: pos.x, y: pos.y, autoInteract: null };
+      }
+    });
+  }
+
+  findObjectAt(x, y) {
+    for (const c of this.clues) {
+      if (!c.collected && dist(x, y, c.x, c.y) <= 20) return { type: "clue", obj: c };
+    }
+    for (const k of this.keycards) {
+      if (!k.collected && dist(x, y, k.x, k.y) <= 20) return { type: "keycard", obj: k };
+    }
+    for (const s of this.switches) {
+      if (!s.active && dist(x, y, s.x, s.y) <= 20) return { type: "switch", obj: s };
+    }
+    return null;
+  }
+
+  updateHover() {
+    if (this.state !== GAME_STATE.PLAYING) {
+      this.hoveredObject = null;
+      this.canvas.style.cursor = "pointer";
+      return;
+    }
+    this.hoveredObject = this.findObjectAt(this.mouse.x, this.mouse.y);
+    this.canvas.style.cursor = this.hoveredObject ? "pointer" : "crosshair";
   }
 
   update(dt) {
@@ -186,16 +271,42 @@ export class Game {
     if (this.keys.has("d") || this.keys.has("arrowright")) dx += 1;
 
     if (dx !== 0 || dy !== 0) {
+      // Keyboard input takes immediate priority over click-to-move
+      this.moveTarget = null;
       const len = Math.hypot(dx, dy);
       dx /= len;
       dy /= len;
-      this.player.angle = Math.atan2(dy, dx);
+      if (!this.mouse.active) {
+        this.player.angle = Math.atan2(dy, dx);
+      }
 
       const nx = Math.max(PLAYER_RADIUS, Math.min(CANVAS_WIDTH - PLAYER_RADIUS, this.player.x + dx * PLAYER_SPEED * dt));
       if (!this.collidesWithWalls(nx, this.player.y)) this.player.x = nx;
 
       const ny = Math.max(HUD_HEIGHT + PLAYER_RADIUS, Math.min(CANVAS_HEIGHT - PLAYER_RADIUS, this.player.y + dy * PLAYER_SPEED * dt));
       if (!this.collidesWithWalls(this.player.x, ny)) this.player.y = ny;
+    } else if (this.moveTarget) {
+      const tx = this.moveTarget.x - this.player.x;
+      const ty = this.moveTarget.y - this.player.y;
+      const d = Math.hypot(tx, ty);
+      if (this.moveTarget.autoInteract && d <= INTERACT_RADIUS) {
+        const target = this.moveTarget.autoInteract;
+        this.moveTarget = null;
+        this.interactWith(target.type, target.obj);
+      } else if (d < 6) {
+        this.moveTarget = null;
+      } else {
+        const mx = tx / d;
+        const my = ty / d;
+        const nx = Math.max(PLAYER_RADIUS, Math.min(CANVAS_WIDTH - PLAYER_RADIUS, this.player.x + mx * PLAYER_SPEED * dt));
+        if (!this.collidesWithWalls(nx, this.player.y)) this.player.x = nx;
+        const ny = Math.max(HUD_HEIGHT + PLAYER_RADIUS, Math.min(CANVAS_HEIGHT - PLAYER_RADIUS, this.player.y + my * PLAYER_SPEED * dt));
+        if (!this.collidesWithWalls(this.player.x, ny)) this.player.y = ny;
+      }
+    }
+
+    if (this.mouse.active) {
+      this.player.angle = Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
     }
 
     // Auto-check exit
@@ -260,39 +371,50 @@ export class Game {
     this.hitFlash = 0.35;
   }
 
+  interactWith(type, obj) {
+    if (type === "clue" && !obj.collected) {
+      obj.collected = true;
+      this.collectedLogs.push({ id: obj.id, title: obj.title, tag: obj.tag, text: obj.text });
+      this.ui.updateLogCount(this.collectedLogs.length, this.totalClues);
+      this.audio.playClue();
+      this.spawnBurst(obj.x, obj.y, "#f59e0b", 12);
+      this.state = GAME_STATE.CLUE;
+      this.ui.showClue(obj);
+      return true;
+    }
+    if (type === "keycard" && !obj.collected) {
+      obj.collected = true;
+      this.hasKey = true;
+      this.audio.playUnlock();
+      this.spawnBurst(obj.x, obj.y, "#22d3ee", 14);
+      return true;
+    }
+    if (type === "switch" && !obj.active) {
+      obj.active = true;
+      this.audio.playSwitch();
+      this.spawnBurst(obj.x, obj.y, "#10b981", 12);
+      if (this.isExitUnlocked()) this.audio.playUnlock();
+      return true;
+    }
+    return false;
+  }
+
   interact() {
-    // Check clues
     for (const c of this.clues) {
       if (!c.collected && dist(this.player.x, this.player.y, c.x, c.y) <= INTERACT_RADIUS) {
-        c.collected = true;
-        this.collectedLogs.push({ id: c.id, title: c.title, tag: c.tag, text: c.text });
-        this.ui.updateLogCount(this.collectedLogs.length, this.totalClues);
-        this.audio.playClue();
-        this.spawnBurst(c.x, c.y, "#f59e0b", 12);
-        this.state = GAME_STATE.CLUE;
-        this.ui.showClue(c);
+        this.interactWith("clue", c);
         return;
       }
     }
-
-    // Check keycards
     for (const k of this.keycards) {
       if (!k.collected && dist(this.player.x, this.player.y, k.x, k.y) <= INTERACT_RADIUS) {
-        k.collected = true;
-        this.hasKey = true;
-        this.audio.playUnlock();
-        this.spawnBurst(k.x, k.y, "#22d3ee", 14);
+        this.interactWith("keycard", k);
         return;
       }
     }
-
-    // Check switches
     for (const s of this.switches) {
       if (!s.active && dist(this.player.x, this.player.y, s.x, s.y) <= INTERACT_RADIUS) {
-        s.active = true;
-        this.audio.playSwitch();
-        this.spawnBurst(s.x, s.y, "#10b981", 12);
-        if (this.isExitUnlocked()) this.audio.playUnlock();
+        this.interactWith("switch", s);
         return;
       }
     }
