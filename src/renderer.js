@@ -31,6 +31,7 @@ export class Renderer {
     this.drawPlayer(game.player, game.hitFlash);
     this.drawMoveTarget(game.moveTarget, game.time);
     this.drawHoverRing(game.hoveredObject, game.time);
+    this.drawGuidedBanner(game.getGuidedInstruction());
     this.drawPrompt(game.nearbyPrompt);
     this.drawLighting(game.player, level);
     this.drawParticles(game.particles);
@@ -510,6 +511,25 @@ export class Renderer {
     grad.addColorStop(1, `rgba(2, 6, 15, ${level.ambientLight})`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT - HUD_HEIGHT);
+  }
+
+  drawGuidedBanner(text) {
+    if (!text) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = "600 11px 'Segoe UI', sans-serif";
+    const w = Math.min(CANVAS_WIDTH - 40, ctx.measureText(text).width + 28);
+    const x = (CANVAS_WIDTH - w) / 2;
+    const y = CANVAS_HEIGHT - 64;
+    ctx.fillStyle = "rgba(12, 22, 40, 0.88)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+    ctx.lineWidth = 1;
+    ctx.fillRect(x, y, w, 22);
+    ctx.strokeRect(x, y, w, 22);
+    ctx.fillStyle = "#fde68a";
+    ctx.textAlign = "center";
+    ctx.fillText(text, CANVAS_WIDTH / 2, y + 15);
+    ctx.restore();
   }
 
   drawPrompt(text) {

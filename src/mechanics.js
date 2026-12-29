@@ -9,9 +9,10 @@ export class ResourceManager {
     this.repairKits = repairKits;
   }
 
-  reset(repairKits = 2) {
+  reset(repairKits = 2, oxygenDrainPerSec = 2.4) {
     this.oxygen = this.maxOxygen;
     this.repairKits = repairKits;
+    this.oxygenDrainPerSec = oxygenDrainPerSec;
   }
 
   update(dt) {

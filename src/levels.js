@@ -5,18 +5,19 @@ export const LEVELS = [
   {
     id: 1,
     sector: "SECTOR 01",
-    name: "Docking Bay",
+    name: "Emergency Control Room",
     theme: "docking",
     floorColor: "#0c1424",
     gridColor: "#142138",
-    ambientLight: 0.56,
-    objectiveHint: "Recover the Docking Log and Keycard to unlock the North-East Airlock.",
+    ambientLight: 0.48,
+    oxygenDrainPerSec: 1.0,
+    objectiveHint: "Learn movement, inspect clues, and repair the first station malfunction.",
     spawn: { x: 86, y: 405 },
     exit: { x: 724, y: 84, w: 46, h: 46, requiresKey: true, requiresSwitches: 0 },
     rooms: [
-      { x: 20, y: 64, w: 160, h: 416, type: "bay", label: "DOCKING BAY" },
-      { x: 200, y: 170, w: 180, h: 110, type: "control", label: "FLIGHT CONTROL" },
-      { x: 200, y: 280, w: 320, h: 200, type: "corridor", label: "ACCESS CORRIDOR" },
+      { x: 20, y: 64, w: 160, h: 416, type: "control", label: "EMERGENCY ENTRY" },
+      { x: 200, y: 170, w: 180, h: 110, type: "control", label: "MAIN CONTROL" },
+      { x: 200, y: 280, w: 320, h: 200, type: "corridor", label: "SYSTEMS CORRIDOR" },
       { x: 400, y: 64, w: 380, h: 216, type: "corridor", label: "AIRLOCK HALL" },
     ],
     doors: [
@@ -65,14 +66,14 @@ export const LEVELS = [
     ],
     switches: [],
     equipment: [
-      { id: "l1-eq1", x: 240, y: 240, label: "AIRLOCK RELAY" },
+      { id: "l1-eq1", x: 240, y: 240, label: "POWER MALFUNCTION" },
     ],
     oxygenStations: [
       { id: "l1-o1", x: 110, y: 340 },
     ],
-    repairKits: 1,
+    repairKits: 2,
     drones: [
-      { x: 640, y: 200, ax: 640, ay: 110, bx: 640, by: 245, speed: 78, radius: 13 },
+      { x: 640, y: 200, ax: 640, ay: 120, bx: 640, by: 245, speed: 52, radius: 13 },
     ],
     lasers: [],
   },

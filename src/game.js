@@ -83,7 +83,7 @@ export class Game {
     this.oxygenStations = (lvl.oxygenStations || []).map((o) => ({ ...o, used: false }));
     this.drones = lvl.drones.map((d) => ({ ...d, dir: 1 }));
     this.lasers = lvl.lasers.map((l) => ({ ...l }));
-    this.resources.reset(lvl.repairKits ?? 1);
+    this.resources.reset(lvl.repairKits ?? 1, lvl.oxygenDrainPerSec ?? 2.4);
     this.particles = [];
     this.hitFlash = 0;
     this.nearbyPrompt = "";
@@ -233,6 +233,23 @@ export class Game {
         this.moveTarget = { x: pos.x, y: pos.y, autoInteract: null };
       }
     });
+  }
+
+  getGuidedInstruction() {
+    if (this.currentLevel.id !== 1) return "";
+    const cluesRead = this.clues.filter((c) => c.collected).length;
+    const eqRepaired = this.equipment.every((e) => e.repaired);
+
+    if (cluesRead === 0) {
+      return "GUIDE: Move with WASD / Arrows (or Click) to the glowing Data Log and press [E].";
+    }
+    if (!eqRepaired) {
+      return "GUIDE: Identify & repair the sparking Power Malfunction [E / Click] using a Repair Kit.";
+    }
+    if (!this.hasKey) {
+      return "GUIDE: Collect the cyan Keycard [E / Click] to unlock the North-East Airlock.";
+    }
+    return "GUIDE: Airlock unlocked! Avoid the slow patrol drone and enter the green Airlock.";
   }
 
   get entities() {
