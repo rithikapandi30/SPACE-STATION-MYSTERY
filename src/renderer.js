@@ -41,13 +41,20 @@ export class Renderer {
     if (game.state === GAME_STATE.LEVEL_CLEAR) {
       this.drawOverlay(
         `SECTOR 0${level.id} CLEARED`,
-        `Leaving ${level.name}...`,
+        `Sector 0${level.id + 1} Unlocked! • Score: ${game.score}`,
         "PRESS [E / ENTER] TO ADVANCE"
+      );
+    } else if (game.state === GAME_STATE.GAME_OVER) {
+      this.drawOverlay(
+        "MISSION FAILED",
+        `Suit Integrity Lost • Final Score: ${game.score}`,
+        "PRESS [E / ENTER] TO RETRY",
+        "#f43f5e"
       );
     } else if (game.state === GAME_STATE.VICTORY) {
       this.drawOverlay(
         "SIGNAL SEVERED — STATION SECURED",
-        `Mystery Solved • ${game.collectedLogs.length}/${game.totalClues} Logs Recovered`,
+        `Score: ${game.score} • ${game.collectedLogs.length}/${game.totalClues} Logs Recovered`,
         "PRESS [E / ENTER] TO PLAY AGAIN"
       );
     }
@@ -609,7 +616,7 @@ export class Renderer {
     ctx.strokeRect(270, 14, 96, 14);
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "700 10px ui-monospace, monospace";
-    ctx.fillText(`O2 ${o2Pct}%  •  KITS:${game.resources.repairKits}`, 376, 25);
+    ctx.fillText(`O2 ${o2Pct}% • KITS:${game.resources.repairKits} • PTS:${game.score} • ♥${game.lives}`, 372, 25);
 
     // Objectives readout
     const parts = [];
@@ -629,13 +636,13 @@ export class Renderer {
     ctx.textAlign = "left";
   }
 
-  drawOverlay(title, subtitle, action) {
+  drawOverlay(title, subtitle, action, titleColor = "#10b981") {
     const ctx = this.ctx;
     ctx.fillStyle = "rgba(3, 7, 15, 0.78)";
     ctx.fillRect(0, HUD_HEIGHT, CANVAS_WIDTH, CANVAS_HEIGHT - HUD_HEIGHT);
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#10b981";
+    ctx.fillStyle = titleColor;
     ctx.font = "800 32px 'Segoe UI', sans-serif";
     ctx.fillText(title, 400, 225);
 

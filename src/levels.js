@@ -13,7 +13,7 @@ export const LEVELS = [
     oxygenDrainPerSec: 1.0,
     objectiveHint: "Learn movement, inspect clues, and repair the first station malfunction.",
     spawn: { x: 86, y: 405 },
-    exit: { x: 724, y: 84, w: 46, h: 46, requiresKey: true, requiresSwitches: 0 },
+    exit: { x: 724, y: 84, w: 46, h: 46, requiresKey: true, requiresSwitches: 0, requiresRepairs: 1 },
     rooms: [
       { x: 20, y: 64, w: 160, h: 416, type: "control", label: "EMERGENCY ENTRY" },
       { x: 200, y: 170, w: 180, h: 110, type: "control", label: "MAIN CONTROL" },

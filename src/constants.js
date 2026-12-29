@@ -12,6 +12,7 @@ export const GAME_STATE = {
   CLUE: "clue",
   LOG: "log",
   LEVEL_CLEAR: "level_clear",
+  GAME_OVER: "game_over",
   VICTORY: "victory",
 };
 

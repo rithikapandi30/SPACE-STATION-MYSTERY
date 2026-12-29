@@ -44,6 +44,9 @@ export class Game {
 
     this.state = GAME_STATE.TITLE;
     this.levelIndex = 0;
+    this.unlockedLevel = 1;
+    this.score = 0;
+    this.lives = 3;
     this.time = 0;
     this.lastFrame = 0;
     this.keys = new Set();
@@ -94,7 +97,8 @@ export class Game {
     const req = this.currentLevel.exit;
     const keyOk = !req.requiresKey || this.hasKey;
     const switchesDone = this.switches.filter((s) => s.active).length;
-    return keyOk && switchesDone >= req.requiresSwitches;
+    const repairsDone = this.equipment.filter((e) => e.repaired).length;
+    return keyOk && switchesDone >= req.requiresSwitches && repairsDone >= (req.requiresRepairs || 0);
   }
 
   start() {
@@ -159,8 +163,10 @@ export class Game {
         return;
       }
 
-      if (this.state === GAME_STATE.VICTORY && (key === "e" || key === "enter" || key === " ")) {
+      if ((this.state === GAME_STATE.VICTORY || this.state === GAME_STATE.GAME_OVER) && (key === "e" || key === "enter" || key === " ")) {
         this.collectedLogs = [];
+        this.score = 0;
+        this.lives = 3;
         this.loadLevel(0);
         this.state = GAME_STATE.PLAYING;
         return;
@@ -211,8 +217,10 @@ export class Game {
         return;
       }
 
-      if (this.state === GAME_STATE.VICTORY) {
+      if (this.state === GAME_STATE.VICTORY || this.state === GAME_STATE.GAME_OVER) {
         this.collectedLogs = [];
+        this.score = 0;
+        this.lives = 3;
         this.loadLevel(0);
         this.state = GAME_STATE.PLAYING;
         return;
@@ -347,7 +355,9 @@ export class Game {
     const e = this.currentLevel.exit;
     if (this.isExitUnlocked() && circleRectCollide(this.player.x, this.player.y, PLAYER_RADIUS, e)) {
       this.audio.playLevelClear();
+      this.score += 300;
       if (this.levelIndex < LEVELS.length - 1) {
+        this.unlockedLevel = Math.max(this.unlockedLevel, this.levelIndex + 2);
         this.state = GAME_STATE.LEVEL_CLEAR;
       } else {
         this.state = GAME_STATE.VICTORY;
@@ -403,9 +413,15 @@ export class Game {
   onPlayerHit() {
     this.audio.playHit();
     this.spawnBurst(this.player.x, this.player.y, "#f43f5e", 14);
+    this.lives -= 1;
+    this.hitFlash = 0.35;
+    if (this.lives <= 0) {
+      this.state = GAME_STATE.GAME_OVER;
+      return;
+    }
     this.player.x = this.currentLevel.spawn.x;
     this.player.y = this.currentLevel.spawn.y;
-    this.hitFlash = 0.35;
+    this.setStatus(`SUIT DAMAGED — ${this.lives} LIVES LEFT`, "#f43f5e", 1.8);
   }
 
   setStatus(text, color = "#38bdf8", duration = 1.8) {
@@ -441,11 +457,12 @@ export class Game {
 
     if (type === "clue") {
       obj.collected = true;
+      this.score += 100;
       this.collectedLogs.push({ id: obj.id, title: obj.title, tag: obj.tag, text: obj.text });
       this.ui.updateLogCount(this.collectedLogs.length, this.totalClues);
       this.audio.playClue();
       this.spawnBurst(obj.x, obj.y, "#f59e0b", 12);
-      this.setStatus(`LOG RECOVERED: ${obj.tag}`, "#f59e0b");
+      this.setStatus(`LOG RECOVERED (+100 PTS)`, "#f59e0b");
       this.state = GAME_STATE.CLUE;
       this.ui.showClue(obj);
       return true;
@@ -453,17 +470,19 @@ export class Game {
     if (type === "keycard") {
       obj.collected = true;
       this.hasKey = true;
+      this.score += 100;
       this.audio.playUnlock();
       this.spawnBurst(obj.x, obj.y, "#22d3ee", 14);
-      this.setStatus(`KEYCARD ACQUIRED: ${obj.label}`, "#22d3ee");
+      this.setStatus(`KEYCARD ACQUIRED (+100 PTS)`, "#22d3ee");
       return true;
     }
     if (type === "switch") {
       obj.active = true;
+      this.score += 100;
       this.audio.playSwitch();
       this.spawnBurst(obj.x, obj.y, "#10b981", 12);
       this.setStatus(
-        this.isExitUnlocked() ? "AIRLOCK UNLOCKED!" : `ACTIVATED: ${obj.label}`,
+        this.isExitUnlocked() ? "AIRLOCK UNLOCKED! (+100 PTS)" : `ACTIVATED: ${obj.label} (+100 PTS)`,
         "#10b981"
       );
       if (this.isExitUnlocked()) this.audio.playUnlock();
@@ -472,17 +491,19 @@ export class Game {
     if (type === "equipment") {
       this.resources.consumeRepairKit();
       obj.repaired = true;
+      this.score += 150;
       this.audio.playUnlock();
       this.spawnBurst(obj.x, obj.y, "#10b981", 14);
-      this.setStatus(`REPAIRED: ${obj.label}`, "#10b981");
+      this.setStatus(`REPAIRED: ${obj.label} (+150 PTS)`, "#10b981");
       return true;
     }
     if (type === "oxygen") {
       obj.used = true;
       this.resources.refillOxygen(45);
+      this.score += 50;
       this.audio.playClue();
       this.spawnBurst(obj.x, obj.y, "#38bdf8", 12);
-      this.setStatus("O2 REFILLED (+45%)", "#38bdf8");
+      this.setStatus("O2 REFILLED (+50 PTS)", "#38bdf8");
       return true;
     }
     return false;
